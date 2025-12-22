@@ -91,14 +91,18 @@ def get_video_info(url: str) -> dict:
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
-        # 反反爬蟲設定
+        # 反反爬蟲設定 - 強化版
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'extractor_args': {
             'youtube': {
-                'player_client': ['android', 'web'],
-                'player_skip': ['webpage', 'configs']
+                'player_client': ['ios', 'android', 'web'],
+                'player_skip': ['webpage', 'configs'],
+                'skip': ['hls', 'dash']
             }
         },
+        # 額外設定
+        'nocheckcertificate': True,
+        'source_address': '0.0.0.0',
     }
     
     try:
@@ -143,15 +147,21 @@ def download_video(url: str, format_type: str = "mp4") -> tuple:
     temp_dir = tempfile.mkdtemp()
     logger.info(f"建立暫存目錄: {temp_dir}")
     
-    # 通用的反反爬蟲設定
+    # 通用的反反爬蟲設定 - 強化版
     common_opts = {
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'extractor_args': {
             'youtube': {
-                'player_client': ['android', 'web'],
-                'player_skip': ['webpage', 'configs']
+                'player_client': ['ios', 'android', 'web'],
+                'player_skip': ['webpage', 'configs'],
+                'skip': ['hls', 'dash']
             }
         },
+        'nocheckcertificate': True,
+        'source_address': '0.0.0.0',
+        # 重試設定
+        'retries': 10,
+        'fragment_retries': 10,
     }
     
     # 設定下載選項
