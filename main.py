@@ -91,6 +91,14 @@ def get_video_info(url: str) -> dict:
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
+        # 反反爬蟲設定
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['android', 'web'],
+                'player_skip': ['webpage', 'configs']
+            }
+        },
     }
     
     try:
@@ -135,6 +143,17 @@ def download_video(url: str, format_type: str = "mp4") -> tuple:
     temp_dir = tempfile.mkdtemp()
     logger.info(f"建立暫存目錄: {temp_dir}")
     
+    # 通用的反反爬蟲設定
+    common_opts = {
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['android', 'web'],
+                'player_skip': ['webpage', 'configs']
+            }
+        },
+    }
+    
     # 設定下載選項
     if format_type == "mp3":
         ydl_opts = {
@@ -146,12 +165,14 @@ def download_video(url: str, format_type: str = "mp4") -> tuple:
                 'preferredquality': '192',
             }],
             'keepvideo': False,
+            **common_opts,  # 加入反反爬蟲設定
         }
     else:  # mp4
         ydl_opts = {
             'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
             'outtmpl': os.path.join(temp_dir, '%(title)s.%(ext)s'),
             'merge_output_format': 'mp4',
+            **common_opts,  # 加入反反爬蟲設定
         }
     
     try:
